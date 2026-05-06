@@ -1,0 +1,40 @@
+# Docker / data
+data/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# PRISM outputs (auto-generated)
+PRISM/outputs/
+PRISM/ProtocolPlanner/outputs/
+
+# Simulation logs
+*.log
+
+# Environment (contains API keys)
+.env
+
+# Node modules
+node_modules/
+
+# Large binary assets (USD scene files)
+*.usd
+*.usda
+*.usdc
+
+# Isaac Sim / Omniverse cache
+PRISM/ProtocolGenerator/Code/.venv/
+PRISM/ProtocolGenerator/Code/.isaacsim_env/
+PRISM/ProtocolGenerator/Code/.madsci_env/
