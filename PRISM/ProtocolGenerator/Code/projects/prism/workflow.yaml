@@ -1,0 +1,134 @@
+name: Luna Universal qPCR Workflow
+metadata:
+  author: PRISM
+  info: Automated Luna Universal qPCR workflow with reaction assembly, sealing, thermocycling, peeling, and fluorescence reading
+  version: '1.0'
+parameters:
+- key: protocol_script
+  parameter_type: file_input
+  description: luna_qpcr_reaction_assembly.py
+steps:
+- name: Run Luna qPCR reaction assembly protocol
+  node: ot2
+  action: run_protocol
+  files:
+    protocol: protocol_script
+- name: Transfer plate from OT-2 to exchange station (wide)
+  node: pf400
+  action: transfer
+  args:
+    source_plate_rotation: wide
+    target_plate_rotation: wide
+  locations:
+    source: ot2bioalpha_deck1_wide
+    source_approach: safe_path_ot2bioalpha
+    target: exchange_deck_high_wide
+    target_approach: safe_path_exchange
+- name: Transfer plate from exchange to sealer (narrow)
+  node: pf400
+  action: transfer
+  args:
+    source_plate_rotation: narrow
+    target_plate_rotation: narrow
+  locations:
+    source: exchange_deck_high_narrow
+    source_approach: safe_path_exchange
+    target: sealer_nest
+    target_approach: safe_path_sealer
+- name: Seal the reaction plate for thermocycling
+  node: sealer
+  action: seal
+  args: {}
+- name: Transfer sealed plate from sealer to exchange (narrow)
+  node: pf400
+  action: transfer
+  args:
+    source_plate_rotation: narrow
+    target_plate_rotation: narrow
+  locations:
+    source: sealer_nest
+    source_approach: safe_path_sealer
+    target: exchange_deck_high_narrow
+    target_approach: safe_path_exchange
+- name: Open thermocycler lid for plate loading
+  node: thermocycler
+  action: open
+  args: {}
+- name: Transfer plate from exchange to thermocycler (wide)
+  node: pf400
+  action: transfer
+  args:
+    source_plate_rotation: wide
+    target_plate_rotation: wide
+  locations:
+    source: exchange_deck_high_wide
+    source_approach: safe_path_exchange
+    target: bio_biometra3_nest
+    target_approach: safe_path_biometra3
+- name: Close thermocycler lid
+  node: thermocycler
+  action: close
+  args: {}
+- name: Run thermocycling program 5
+  node: thermocycler
+  action: run_program
+  args:
+    program_number: 5
+- name: Open thermocycler lid after cycling
+  node: thermocycler
+  action: open
+  args: {}
+- name: Transfer plate from thermocycler to exchange (wide)
+  node: pf400
+  action: transfer
+  args:
+    source_plate_rotation: wide
+    target_plate_rotation: wide
+  locations:
+    source: bio_biometra3_nest
+    source_approach: safe_path_biometra3
+    target: exchange_deck_high_wide
+    target_approach: safe_path_exchange
+- name: Transfer plate from exchange to peeler (narrow)
+  node: pf400
+  action: transfer
+  args:
+    source_plate_rotation: narrow
+    target_plate_rotation: narrow
+  locations:
+    source: exchange_deck_high_narrow
+    source_approach: safe_path_exchange
+    target: peeler_nest
+    target_approach: safe_path_peeler
+- name: Peel seal from reaction plate
+  node: peeler
+  action: peel
+  args: {}
+- name: Open Hidex plate reader lid
+  node: hidex
+  action: open
+  args: {}
+- name: Transfer plate from peeler to Hidex plate reader
+  node: pf400
+  action: transfer
+  args:
+    source_plate_rotation: narrow
+    target_plate_rotation: narrow
+  locations:
+    source: peeler_nest
+    source_approach: safe_path_peeler
+    target: hidex_geraldine_high_nest
+    target_approach: safe_path_hidex
+- name: Close Hidex plate reader lid
+  node: hidex
+  action: close
+  args: {}
+- name: Run PCR Final Results fluorescence assay
+  node: hidex
+  action: run_assay
+  args:
+    assay_name: PCR_Final_Results
+- name: Open Hidex plate reader lid after analysis
+  node: hidex
+  action: open
+  args: {}

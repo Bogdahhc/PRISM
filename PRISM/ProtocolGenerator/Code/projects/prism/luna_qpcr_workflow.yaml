@@ -1,0 +1,187 @@
+name: Luna Universal qPCR Workflow
+author: PRISM
+info: Automated Luna Universal qPCR workflow with reaction assembly, sealing, thermocycling, peeling, and fluorescence reading
+version: '1.0'
+
+flowdef:
+  # ============================================================
+  # STEP 1: Execute liquid handling protocol on OT-2
+  # Includes all 18 reagent transfers and 4 post-transfer mixes
+  # ============================================================
+  - action: run_protocol
+    name: Run Luna qPCR reaction assembly protocol
+    module: ot2bioalpha
+    files:
+      protocol: luna_qpcr_reaction_assembly.py
+
+  # ============================================================
+  # STEP 2: Transfer plate from OT-2 (wide) to Sealer (narrow)
+  # Requires exchange station for wide-to-narrow orientation change
+  # ============================================================
+  - action: transfer
+    name: Transfer plate from OT-2 to exchange station (wide)
+    module: biopf400
+    args:
+      source: ot2bioalpha_deck1_wide
+      source_approach: safe_path_ot2bioalpha
+      source_plate_rotation: wide
+      target: exchange_deck_high_wide
+      target_approach: safe_path_exchange
+      target_plate_rotation: wide
+
+  - action: transfer
+    name: Transfer plate from exchange to sealer (narrow)
+    module: biopf400
+    args:
+      source: exchange_deck_high_narrow
+      source_approach: safe_path_exchange
+      source_plate_rotation: narrow
+      target: sealer_nest
+      target_approach: safe_path_sealer
+      target_plate_rotation: narrow
+
+  # ============================================================
+  # STEP 3: Seal the plate
+  # ============================================================
+  - action: seal
+    name: Seal the reaction plate for thermocycling
+    module: bio_sealer
+    args: {}
+
+  # ============================================================
+  # STEP 4: Transfer plate from Sealer (narrow) to Thermocycler (wide)
+  # Requires exchange station for narrow-to-wide orientation change
+  # ============================================================
+  - action: transfer
+    name: Transfer sealed plate from sealer to exchange (narrow)
+    module: biopf400
+    args:
+      source: sealer_nest
+      source_approach: safe_path_sealer
+      source_plate_rotation: narrow
+      target: exchange_deck_high_narrow
+      target_approach: safe_path_exchange
+      target_plate_rotation: narrow
+
+  # ============================================================
+  # STEP 5: Open thermocycler lid before placing plate
+  # ============================================================
+  - action: open
+    name: Open thermocycler lid for plate loading
+    module: bio_biometra3_96
+    args: {}
+
+  # ============================================================
+  # STEP 6: Transfer plate from Exchange (wide) to Thermocycler (wide)
+  # ============================================================
+  - action: transfer
+    name: Transfer plate from exchange to thermocycler (wide)
+    module: biopf400
+    args:
+      source: exchange_deck_high_wide
+      source_approach: safe_path_exchange
+      source_plate_rotation: wide
+      target: bio_biometra3_nest
+      target_approach: safe_path_biometra3
+      target_plate_rotation: wide
+
+  # ============================================================
+  # STEP 7: Close thermocycler lid
+  # ============================================================
+  - action: close
+    name: Close thermocycler lid
+    module: bio_biometra3_96
+    args: {}
+
+  # ============================================================
+  # STEP 8: Run thermocycling program #5
+  # ============================================================
+  - action: run_program
+    name: Run thermocycling program 5
+    module: bio_biometra3_96
+    args:
+      program_number: 5
+
+  # ============================================================
+  # STEP 9: Open thermocycler lid after PCR completes
+  # ============================================================
+  - action: open
+    name: Open thermocycler lid after cycling
+    module: bio_biometra3_96
+    args: {}
+
+  # ============================================================
+  # STEP 10: Transfer plate from Thermocycler (wide) to Peeler (narrow)
+  # Requires exchange station for wide-to-narrow orientation change
+  # ============================================================
+  - action: transfer
+    name: Transfer plate from thermocycler to exchange (wide)
+    module: biopf400
+    args:
+      source: bio_biometra3_nest
+      source_approach: safe_path_biometra3
+      source_plate_rotation: wide
+      target: exchange_deck_high_wide
+      target_approach: safe_path_exchange
+      target_plate_rotation: wide
+
+  - action: transfer
+    name: Transfer plate from exchange to peeler (narrow)
+    module: biopf400
+    args:
+      source: exchange_deck_high_narrow
+      source_approach: safe_path_exchange
+      source_plate_rotation: narrow
+      target: peeler_nest
+      target_approach: safe_path_peeler
+      target_plate_rotation: narrow
+
+  # ============================================================
+  # STEP 11: Peel the seal from the plate
+  # ============================================================
+  - action: peel
+    name: Peel seal from reaction plate
+    module: bio_peeler
+    args: {}
+
+  # ============================================================
+  # STEP 12: Transfer plate from Peeler (narrow) to Hidex (narrow)
+  # Same orientation - direct transfer
+  # ============================================================
+  - action: open
+    name: Open Hidex plate reader lid
+    module: hidex_geraldine
+    args: {}
+
+  - action: transfer
+    name: Transfer plate from peeler to Hidex plate reader
+    module: biopf400
+    args:
+      source: peeler_nest
+      source_approach: safe_path_peeler
+      source_plate_rotation: narrow
+      target: hidex_geraldine_high_nest
+      target_approach: safe_path_hidex
+      target_plate_rotation: narrow
+
+  # ============================================================
+  # STEP 13: Close Hidex lid and run assay
+  # ============================================================
+  - action: close
+    name: Close Hidex plate reader lid
+    module: hidex_geraldine
+    args: {}
+
+  - action: run_assay
+    name: Run PCR Final Results fluorescence assay
+    module: hidex_geraldine
+    args:
+      assay_name: "PCR_Final_Results"
+
+  # ============================================================
+  # STEP 14: Open Hidex lid after analysis
+  # ============================================================
+  - action: open
+    name: Open Hidex plate reader lid after analysis
+    module: hidex_geraldine
+    args: {}

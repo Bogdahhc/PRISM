@@ -1,0 +1,177 @@
+name: qPCR Amplification and Analysis
+author: PRISM
+info: Automated qPCR workflow with master mix distribution, thermocycling, and plate reading
+version: '1.0'
+
+flowdef:
+  # ========================================
+  # Phase 1: OT-2 Liquid Handling
+  # ========================================
+  - action: run_protocol
+    name: Execute qPCR master mix and sample distribution protocol
+    module: ot2bioalpha
+    files:
+      protocol: luna_qpcr_master_mix_distribution.py
+
+  # ========================================
+  # Phase 2: Transfer to Sealer
+  # ========================================
+  # Transfer plate from OT-2 (wide) to exchange (wide)
+  - action: transfer
+    name: Transfer plate from OT-2 to exchange station
+    module: biopf400
+    args:
+      source: ot2bioalpha_deck1_wide
+      source_approach: safe_path_ot2bioalpha
+      source_plate_rotation: wide
+      target: exchange_deck_high_wide
+      target_approach: safe_path_exchange
+      target_plate_rotation: wide
+
+  # Transfer from exchange (narrow) to sealer (narrow)
+  - action: transfer
+    name: Transfer plate from exchange to sealer
+    module: biopf400
+    args:
+      source: exchange_deck_high_narrow
+      source_approach: safe_path_exchange
+      source_plate_rotation: narrow
+      target: sealer_nest
+      target_approach: safe_path_sealer
+      target_plate_rotation: narrow
+
+  # ========================================
+  # Phase 3: Seal the plate
+  # ========================================
+  - action: seal
+    name: Seal the reaction plate for thermocycling
+    module: bio_sealer
+    args: {}
+
+  # ========================================
+  # Phase 4: Thermocycling Setup
+  # ========================================
+  # Open thermocycler before placing plate
+  - action: open
+    name: Open thermocycler lid for plate loading
+    module: bio_biometra3_96
+    args: {}
+
+  # Transfer from sealer (narrow) to exchange (narrow)
+  - action: transfer
+    name: Transfer plate from sealer to exchange station
+    module: biopf400
+    args:
+      source: sealer_nest
+      source_approach: safe_path_sealer
+      source_plate_rotation: narrow
+      target: exchange_deck_high_narrow
+      target_approach: safe_path_exchange
+      target_plate_rotation: narrow
+
+  # Transfer from exchange (wide) to thermocycler (wide)
+  - action: transfer
+    name: Transfer plate from exchange to thermocycler
+    module: biopf400
+    args:
+      source: exchange_deck_high_wide
+      source_approach: safe_path_exchange
+      source_plate_rotation: wide
+      target: bio_biometra3_nest
+      target_approach: safe_path_biometra3
+      target_plate_rotation: wide
+
+  # Close thermocycler before running program
+  - action: close
+    name: Close thermocycler lid
+    module: bio_biometra3_96
+    args: {}
+
+  # ========================================
+  # Phase 5: Thermocycling
+  # ========================================
+  - action: run_program
+    name: Execute thermocycling program 5
+    module: bio_biometra3_96
+    args:
+      program_number: 5
+
+  # Open thermocycler to remove plate
+  - action: open
+    name: Open thermocycler lid after cycling
+    module: bio_biometra3_96
+    args: {}
+
+  # ========================================
+  # Phase 6: Transfer to Peeler
+  # ========================================
+  # Transfer from thermocycler (wide) to exchange (wide)
+  - action: transfer
+    name: Transfer plate from thermocycler to exchange station
+    module: biopf400
+    args:
+      source: bio_biometra3_nest
+      source_approach: safe_path_biometra3
+      source_plate_rotation: wide
+      target: exchange_deck_high_wide
+      target_approach: safe_path_exchange
+      target_plate_rotation: wide
+
+  # Transfer from exchange (narrow) to peeler (narrow)
+  - action: transfer
+    name: Transfer plate from exchange to peeler
+    module: biopf400
+    args:
+      source: exchange_deck_high_narrow
+      source_approach: safe_path_exchange
+      source_plate_rotation: narrow
+      target: peeler_nest
+      target_approach: safe_path_peeler
+      target_plate_rotation: narrow
+
+  # ========================================
+  # Phase 7: Peel the plate
+  # ========================================
+  - action: peel
+    name: Peel seal from reaction plate
+    module: bio_peeler
+    args: {}
+
+  # ========================================
+  # Phase 8: Plate Reading
+  # ========================================
+  # Open Hidex before placing plate
+  - action: open
+    name: Open Hidex plate reader lid
+    module: hidex_geraldine
+    args: {}
+
+  # Transfer from peeler (narrow) to Hidex (narrow) - direct, same orientation
+  - action: transfer
+    name: Transfer plate from peeler to Hidex plate reader
+    module: biopf400
+    args:
+      source: peeler_nest
+      source_approach: safe_path_peeler
+      source_plate_rotation: narrow
+      target: hidex_geraldine_high_nest
+      target_approach: safe_path_hidex
+      target_plate_rotation: narrow
+
+  # Close Hidex before running assay
+  - action: close
+    name: Close Hidex plate reader lid
+    module: hidex_geraldine
+    args: {}
+
+  - action: run_assay
+    name: Run PCR final results absorbance assay
+    module: hidex_geraldine
+    args:
+      assay_name: PCR_Final_Results
+
+  # Open Hidex after analysis
+  - action: open
+    name: Open Hidex plate reader lid after analysis
+    module: hidex_geraldine
+    args: {}
