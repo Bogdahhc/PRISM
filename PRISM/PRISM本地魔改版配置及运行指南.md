@@ -164,6 +164,8 @@ bash run_agent.sh --direct projects/prism/prompt_workflow.md
 - workcell_manager 在端口 8015 调度 workflow
 - 仿真超时 600 秒
 
+注意事项：
+每次进行仿真前需要清理上一次使用的Docker容器，可借助agent进行
 ---
 
 ## 五、验证结果

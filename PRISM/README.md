@@ -1,3 +1,4 @@
+本地化修改注释见2026-04-28-work-log.md，2026-05-06-work-log.md和PRISM本地魔改版配置及运行指南.md
 # PRISM: Protocol Refinement through Intelligent Simulation Modeling
 
 PRISM is a research framework for **automated experimental protocol generation, validation, and execution** in robotic laboratories. It integrates language-model–based reasoning, simulation-driven validation, and robot-aware execution to enable end-to-end automation without human intervention between experimental steps.
@@ -106,20 +107,20 @@ pip install -r ProtocolPlanner/requirements.txt
 
 ```bash
 # Full pipeline: Stage 1 (LLM planning) → Stage 2 (code generation + simulation)
-python run_prism.py --experiment pcr --paradigm constrained --model gpt-5
+python run_prism.py --experiment pcr --paradigm constrained --model glm-5
 
 # With Claude Opus, open-ended paradigm
-python run_prism.py --experiment pcr --paradigm open-ended --model claude-opus
+python run_prism.py --experiment pcr --paradigm open-ended --model glm-5
 ```
 
 ### Stage 1 only (no GPU required)
 
 ```bash
 # Run protocol planning, skip simulation
-python run_prism.py --experiment pcr --paradigm constrained --model claude-opus --stage1-only
+python run_prism.py --experiment pcr --paradigm constrained --model glm-5 --stage1-only
 
 # Or call Stage 1 directly
-python ProtocolPlanner/run_stage1.py --experiment pcr --paradigm constrained --model gpt-5
+python ProtocolPlanner/run_stage1.py --experiment pcr --paradigm constrained --model glm-5
 
 # List all available configurations
 python ProtocolPlanner/run_stage1.py --list
@@ -130,20 +131,8 @@ python ProtocolPlanner/run_stage1.py --list
 ```bash
 # Point Stage 2 at a previously generated protocol
 python run_prism.py --experiment pcr \
-    --stage2-only ProtocolPlanner/outputs/pcr_constrained_gpt-5_20260323_120000/final_protocol.txt
+    --stage2-only ProtocolPlanner/outputs/pcr_constrained_glm-5_20260323_120000/final_protocol.txt
 ```
-
-### Supported models
-
-| Name | Provider | Model ID |
-|------|----------|----------|
-| `gpt-5` | OpenAI | gpt-5 |
-| `gpt-4o` | OpenAI | gpt-4o |
-| `claude-opus` | Anthropic | claude-opus-4-6 |
-| `claude-sonnet` | Anthropic | claude-sonnet-4-6 |
-| `gemini-pro` | Google | gemini-2.5-pro |
-| `gemini-flash` | Google | gemini-2.5-flash |
-| `gemini-flash-lite` | Google | gemini-2.5-flash-lite |
 
 ---
 
